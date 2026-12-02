@@ -134,6 +134,14 @@ summary{cursor:pointer;font-weight:600;color:var(--navy);font-size:15px}
 .vs{font-size:14px;color:var(--text);margin-top:4px;line-height:1.5}
 footer{border-top:1px solid var(--rule);padding:20px 0 40px;font-size:12.5px;color:var(--soft);line-height:1.6}
 @media (max-width:820px){.grid2,.cmp{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr;row-gap:14px}.kpi+.kpi{border-left:0;padding-left:0}.kpi:nth-child(even){padding-left:16px;border-left:1px solid var(--rule)}h1{font-size:24px}.kpi .v{font-size:27px;white-space:nowrap}.rk{grid-template-columns:120px 1fr 44px}.hide-sm{display:none}}
+.tsum{font-size:14px;color:var(--soft);margin:2px 0 10px}
+.tlist{display:flex;flex-direction:column;gap:2px}
+.trow{display:grid;grid-template-columns:28px minmax(0,1.3fr) minmax(0,1fr) 120px;gap:12px;align-items:center;padding:8px 6px;border:0;border-bottom:1px solid var(--rule);background:none;font:inherit;text-align:left;cursor:pointer;width:100%}
+.trow:hover{background:var(--mist)}
+.trow .i{color:var(--soft);font-size:13px}.trow .nm{font-size:15px;color:var(--ink)}
+.trow .b{height:10px;background:var(--mist);border-radius:2px;position:relative}.trow .b span{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
+.trow .v{font-size:13px;color:var(--soft);text-align:right}
+@media (max-width:820px){.trow{grid-template-columns:22px minmax(0,1fr) 96px}.trow .b{display:none}}
 </style>
 </head>
 <body>
@@ -151,27 +159,12 @@ footer{border-top:1px solid var(--rule);padding:20px 0 40px;font-size:12.5px;col
 </div>
 </div></header>
 <nav><div class="wrap jump">
-<a href="#palpite">1 · Palpite</a><a href="#pesquisa">2 · Perguntas</a><a href="#mapa">3 · Mapa</a><a href="#jogo">4 · Desafio</a><a href="#comparar">5 · Compare</a><a href="#prof">6 · Profissão</a><a href="#mun">7 · Município</a><a href="#sobre">Como foi feito</a>
+<a href="#mapa">1 · Mapa</a><a href="#comparar">2 · Compare</a><a href="#top">3 · Quem emprega</a><a href="#prof">4 · Profissão</a><a href="#mun">5 · Município</a><a href="#sobre">Como foi feito</a>
 </div></nav>
 <main class="wrap">
 
-<section class="blk" id="palpite">
-<p class="step">1 · DÊ O SEU PALPITE</p>
-<h2>Que parte dos empregos formais do Brasil você acha que está exposta à IA generativa?</h2>
-<p class="sub">Arraste e depois revele a resposta.</p>
-<div class="guess"><input type="range" id="gr" min="0" max="100" value="50" aria-label="Seu palpite em porcentagem"><span class="gv" id="gval">50%</span><button class="btn" id="grev">Revelar</button></div>
-<div class="reveal" id="gout"></div>
-</section>
-
-
-<section class="blk" id="pesquisa">
-<p class="step">2 · ESCOLHA UMA PERGUNTA</p>
-<h2>O que você quer descobrir?</h2>
-<p class="sub">Toque em uma pergunta e vá direto para a resposta. Ou role a página e explore à vontade.</p>
-<div class="qsug" id="qsug"></div>
-</section>
 <section class="blk" id="mapa">
-<p class="step">3 · O MAPA</p>
+<p class="step">1 · O MAPA</p>
 <h2>Onde está o emprego mais exposto?</h2>
 <p class="sub">Toque em um estado para ver os detalhes. Quanto mais escuro, maior a exposição.</p>
 <div class="seg" id="metric"><button class="on" data-m="p14">Expostos (nota 1 a 4)</button><button data-m="p34">Alta exposição (nota 3 ou 4)</button></div>
@@ -185,25 +178,26 @@ footer{border-top:1px solid var(--rule);padding:20px 0 40px;font-size:12.5px;col
 <div class="rank" id="rank"></div></details>
 </section>
 
-<section class="blk" id="jogo">
-<p class="step">4 · DESAFIO</p>
-<h2>Qual estado tem mais emprego exposto?</h2>
-<p class="sub">Dez rodadas. Escolha o estado com o maior percentual de vínculos em profissões expostas.</p>
-<div class="game" id="game"></div>
-<div class="fb" id="gfb"></div>
-<div class="score"><span>Rodada <b id="grd">1</b>/10</span><span>Acertos <b id="gsc">0</b></span><span>Sequência <b id="gst">0</b></span><button class="btn" id="gnext" style="display:none">Próxima</button><button class="btn ghost" id="grst">Recomeçar</button></div>
-</section>
-
 <section class="blk" id="comparar">
-<p class="step">5 · COMPARE</p>
+<p class="step">2 · COMPARE</p>
 <h2>Compare dois estados</h2>
 <p class="sub">A diferença entre estados vem do tamanho de cada setor e das profissões dentro deles.</p>
 <div class="ctrls"><select id="ca" aria-label="Primeiro estado"></select><span>vs</span><select id="cb" aria-label="Segundo estado"></select></div>
 <div class="cmp" id="cmp"></div>
 </section>
 
+<section class="blk" id="top">
+<p class="step">3 · QUEM EMPREGA</p>
+<h2>As profissões que mais empregam no estado, e o quanto são expostas</h2>
+<p class="sub">Escolha um estado e um nível de exposição. Toque em uma profissão para ver os detalhes.</p>
+<div class="ctrls"><select id="tuf" aria-label="Estado"></select></div>
+<div class="seg" id="tlv"><button class="on" data-l="all">Todas</button><button data-l="Alta">Alta</button><button data-l="Baixa ou média">Baixa ou média</button><button data-l="Não exposta">Não exposta</button></div>
+<div class="tsum" id="tsum"></div>
+<div class="tlist" id="tlist"></div>
+</section>
+
 <section class="blk" id="prof">
-<p class="step">6 · SUA PROFISSÃO</p>
+<p class="step">4 · SUA PROFISSÃO</p>
 <h2>Qual a exposição da sua profissão?</h2>
 <p class="sub">Comece a digitar e escolha a sua profissão na lista. São as profissões da Classificação Brasileira de Ocupações (CBO).</p>
 <div class="ctrls"><div class="ac"><input type="text" id="q" placeholder="Digite: vendedor, contador, motorista..." autocomplete="off" role="combobox" aria-expanded="false" aria-controls="qlist" aria-label="Buscar profissão"><ul class="acl" id="qlist" role="listbox"></ul></div><select id="quf" aria-label="Estado"></select></div>
@@ -213,7 +207,7 @@ footer{border-top:1px solid var(--rule);padding:20px 0 40px;font-size:12.5px;col
 </section>
 
 <section class="blk" id="mun">
-<p class="step">7 · SEU MUNICÍPIO</p>
+<p class="step">5 · SEU MUNICÍPIO</p>
 <h2>E no seu município?</h2>
 <p class="sub">Comece a digitar e escolha o seu município na lista.</p>
 <div class="ctrls"><div class="ac"><input type="text" id="mq" placeholder="Digite: Cuiabá, Sinop, Rondonópolis..." autocomplete="off" role="combobox" aria-expanded="false" aria-controls="mlist" aria-label="Buscar município"><ul class="acl" id="mlist" role="listbox"></ul></div></div>
@@ -267,25 +261,6 @@ function select(u){SEL=u;paint()}
 document.querySelectorAll('#metric button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#metric button').forEach(x=>x.classList.toggle('on',x===b));M=b.dataset.m;paint()});
 paint();
 
-// palpite
-$('#gr').oninput=()=>{$('#gval').textContent=$('#gr').value+'%'};
-$('#grev').onclick=()=>{const g=+$('#gr').value,d=g-35.2,ad=Math.abs(d);
-const msg=ad<=3?'Na mosca!':ad<=10?'Chegou perto.':d>0?'Você superestimou.':'Você subestimou.';
-$('#gout').innerHTML=`<b>${msg}</b> A resposta é <b style="color:var(--navy)">35,2%</b>: cerca de um em cada três empregos formais. Seu palpite ficou ${fmt(ad)} pontos ${d>=0?'acima':'abaixo'}. Metade disso, 17,5%, é alta exposição. Role a página para ver onde eles estão.`};
-// desafio
-let G={r:1,sc:0,st:0,pair:[],done:false};
-function pick(){let a,b;do{a=UF[Math.floor(Math.random()*27)];b=UF[Math.floor(Math.random()*27)]}while(a===b||Math.abs(D.ufs[a].p14-D.ufs[b].p14)<0.3);return [a,b]}
-function round(){G.pair=pick();G.done=false;$('#gfb').textContent='';$('#gnext').style.display='none';
-$('#game').innerHTML=G.pair.map((u,i)=>`<button class="opt" data-u="${u}"><div class="nm">${D.ufs[u].n}</div><div class="rg">Região ${D.ufs[u].r}</div><div class="res"></div></button>`+(i===0?'<div class="vs">ou</div>':'')).join('');
-$('#game').querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(b.dataset.u));$('#grd').textContent=G.r}
-function answer(u){if(G.done)return;G.done=true;const [a,b]=G.pair,win=D.ufs[a].p14>D.ufs[b].p14?a:b,ok=u===win;
-$('#game').querySelectorAll('.opt').forEach(el=>{const x=el.dataset.u;el.querySelector('.res').textContent=fmt(D.ufs[x].p14)+'%';if(x===u)el.classList.add(ok?'ok':'no');else if(!ok)el.classList.add('ok')});
-if(ok){G.sc++;G.st++}else G.st=0;$('#gsc').textContent=G.sc;$('#gst').textContent=G.st;
-const w=D.ufs[win],top=w.sec[0];
-$('#gfb').innerHTML=(ok?'<b style="color:#2E7D4F">Acertou.</b> ':'<b style="color:#B3261E">Não foi dessa vez.</b> ')+`${w.n} tem ${fmt(w.p14)}%; o setor que mais pesa lá é ${top.s.toLowerCase()} (${fmt(top.contrib)} p.p.).`;
-if(G.r<10)$('#gnext').style.display='inline-block';else{$('#gfb').innerHTML+=`<br><b>Fim de jogo: ${G.sc} de 10.</b> ${G.sc>=8?'Você entende do mercado de trabalho brasileiro.':G.sc>=5?'Nada mal. As diferenças entre estados são mesmo pequenas.':'Difícil, né? As diferenças entre estados são pequenas, e a mistura de profissões engana.'}`}}
-$('#gnext').onclick=()=>{G.r++;round()};$('#grst').onclick=()=>{G={r:1,sc:0,st:0,pair:[],done:false};$('#gsc').textContent=0;$('#gst').textContent=0;round()};round();
-
 // compare
 const opts=sel=>UF.map(u=>`<option value="${u}" ${u===sel?'selected':''}>${D.ufs[u].n}</option>`).join('');
 $('#ca').innerHTML=opts('MT');$('#cb').innerHTML=opts('DF');
@@ -317,13 +292,20 @@ $('#quf').onchange=pcard;
 const CH=[['Vendedor','521110'],['Auxiliar de escritório','411005'],['Contador','252210'],['Motorista de caminhão','782510'],['Caixa','421125'],['Técnico de enfermagem','322205']];
 $('#chips').innerHTML=CH.map(c=>`<button class="chip" data-c="${c[1]}">${c[0]}</button>`).join('');
 $('#chips').querySelectorAll('.chip').forEach(b=>b.onclick=()=>{const c=D.cbo.find(x=>x.c===b.dataset.c);if(c)pickProf(c)});
-// perguntas
-const SUG=[['O meu estado está acima da média do Brasil?','Mapa dos estados','mapa',null],
-['A minha profissão é muito exposta?','Busca por profissão','prof',()=>setTimeout(()=>$('#q').focus(),500)],
-['O Nordeste é mais exposto que o Sul?','Bahia e Rio Grande do Sul lado a lado','comparar',()=>{$('#ca').value='BA';$('#cb').value='RS';cmp()}],
-['Como está a minha cidade?','Busca por município','mun',()=>setTimeout(()=>$('#mq').focus(),500)]];
-$('#qsug').innerHTML=SUG.map((x,i)=>`<button class="qs" data-i="${i}">${x[0]}<small>${x[1]} →</small></button>`).join('');
-$('#qsug').querySelectorAll('.qs').forEach(b=>b.onclick=()=>{const x=SUG[+b.dataset.i];if(x[3])x[3]();document.getElementById(x[2]).scrollIntoView({behavior:'smooth'})});
+// quem emprega
+$('#tuf').innerHTML='<option value="BR">Brasil</option>'+opts('MT');
+let TLV='all';
+const tcol={'Alta':'var(--navy)','Baixa ou média':'#8FB0D0','Não exposta':'#B9BEC6'};
+function tlist(){const uf=$('#tuf').value,vv=c=>uf==='BR'?c.v:(c.u[uf]||0);
+const all=D.cbo.filter(c=>vv(c)>0),tot=all.reduce((a,c)=>a+vv(c),0);
+const f=all.filter(c=>TLV==='all'||lvl(c)[0]===TLV).sort((a,b)=>vv(b)-vv(a)),sub=f.reduce((a,c)=>a+vv(c),0),top=f.slice(0,10),mx=top.length?vv(top[0]):1;
+const nm=uf==='BR'?'no Brasil':'em '+D.ufs[uf].n;
+$('#tsum').innerHTML=TLV==='all'?`As 10 profissões que mais empregam ${nm}. A cor indica o nível de exposição.`:`Profissões com exposição <b>${TLV.toLowerCase()}</b> reúnem <b>${fmt(100*sub/tot)}%</b> dos vínculos ${nm}. Estas são as 10 maiores.`;
+$('#tlist').innerHTML=top.map((c,i)=>{const l=lvl(c);return `<button class="trow" data-c="${c.c}"><span class="i">${i+1}</span><span class="nm">${c.t} <span class="tag ${l[1]}">${l[0]}</span></span><span class="b"><span style="width:${100*vv(c)/mx}%;background:${tcol[l[0]]}"></span></span><span class="v">${int(vv(c))} vínculos</span></button>`}).join('');
+$('#tlist').querySelectorAll('.trow').forEach(b=>b.onclick=()=>{const c=D.cbo.find(x=>x.c===b.dataset.c);if(uf!=='BR')$('#quf').value=uf;pickProf(c);document.getElementById('prof').scrollIntoView({behavior:'smooth'})})}
+$('#tuf').onchange=tlist;
+document.querySelectorAll('#tlv button').forEach(b=>b.onclick=()=>{document.querySelectorAll('#tlv button').forEach(x=>x.classList.remove('on'));b.classList.add('on');TLV=b.dataset.l;tlist()});
+tlist();
 // municípios
 D.mun.forEach(m=>m.k=norm(m[0]));
 const mrank={};for(const u in D.ufs){const l=D.mun.filter(m=>m[1]===u).sort((a,b)=>b[3]-a[3]);l.forEach((m,i)=>{m.r=i+1;m.n=l.length})}
