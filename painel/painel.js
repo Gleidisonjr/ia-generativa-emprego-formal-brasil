@@ -10,19 +10,20 @@ let D, UFS;
 const tela = {medida: 'p14', uf: 'MT', nivel: 'all', prof: null};
 
 // do mais claro ao mais escuro: quanto mais escuro, maior a parcela
-const RAMPA = [[221, 226, 243], [90, 102, 184], [27, 34, 96]];
+const RAMPA = [[214, 221, 247], [84, 100, 204], [16, 28, 107]];
 function cor(t) {
   const [a, b, k] = t < .6 ? [RAMPA[0], RAMPA[1], t / .6] : [RAMPA[1], RAMPA[2], (t - .6) / .4];
   return `rgb(${a.map((x, i) => Math.round(x + (b[i] - x) * k)).join(',')})`;
 }
 const NIVEIS = {
-  'Alta': ['', 'var(--alta)', 'A IA poderia fazer metade ou mais das tarefas desta profissão.'],
+  'Alta': ['alta', 'var(--alta)', 'A IA poderia fazer metade ou mais das tarefas desta profissão.'],
   'Baixa ou média': ['media', 'var(--media)', 'A IA poderia fazer parte das tarefas desta profissão.'],
   'Não exposta': ['nao', 'var(--nao)', 'A IA generativa não executa as tarefas principais desta profissão.'],
 };
 const nivel = c => c.a >= .5 ? 'Alta' : c.e >= .5 ? 'Baixa ou média' : 'Não exposta';
 const rotuloMedida = () => tela.medida === 'p14' ? 'em profissões expostas' : 'em alta exposição';
 
+const SEM_ROTULO = ['DF', 'SE', 'AL', 'PB', 'RN', 'PE', 'ES', 'RJ'];
 /* ---------- mapa, ficha do estado e ranking ---------- */
 function montaMapa(mapa) {
   const svg = $('mapa');
@@ -31,6 +32,12 @@ function montaMapa(mapa) {
     const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
     p.setAttribute('d', mapa.paths[uf]); p.dataset.uf = uf; p.setAttribute('tabindex', '0'); p.setAttribute('role', 'button');
     svg.appendChild(p);
+  }
+  for (const uf in mapa.cent) {
+    if (SEM_ROTULO.includes(uf)) continue;
+    const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    t.setAttribute('x', mapa.cent[uf][0]); t.setAttribute('y', mapa.cent[uf][1] + 8); t.dataset.r = uf; t.textContent = uf;
+    svg.appendChild(t);
   }
   const escolhe = e => { const uf = e.target.dataset?.uf; if (uf && (e.type === 'click' || e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); tela.uf = uf; estado(); } };
   svg.addEventListener('click', escolhe); svg.addEventListener('keydown', escolhe);
@@ -46,25 +53,64 @@ function estado() {
   });
   svg.appendChild(svg.querySelector(`path[data-uf="${tela.uf}"]`));   // o contorno do estado escolhido fica por cima
   if (tela.uf !== 'DF') svg.appendChild(svg.querySelector('path[data-uf="DF"]'));
+  svg.querySelectorAll('text').forEach(t => { t.classList.toggle('claro', (D.ufs[t.dataset.r][m] - min) / (max - min) > .42); svg.appendChild(t); });
   $('leg-min').textContent = fmt(min) + '%'; $('leg-max').textContent = fmt(max) + '%';
   $('leg-barra').style.background = `linear-gradient(90deg,${cor(0)},${cor(.6)},${cor(1)})`;
 
   const x = D.ufs[tela.uf], escala = Math.max(...Object.values(D.ufs).flatMap(u => [Math.abs(u.dif_setor), Math.abs(u.dif_prof)]));
   const barra = v => `<i style="--e:${v < 0 ? 50 - Math.abs(v) / escala * 50 : 50}%;--l:${Math.abs(v) / escala * 50}%"></i><b>${sinal(v)} p.p.</b>`;
   const maxSetor = x.sec[0].contrib;
-  $('ficha').innerHTML = `<h3>${x.n}</h3><p class="meta">Região ${x.r}. ${x.rank}º entre os 27 estados em exposição.</p>
+  $('ficha').innerHTML = `<header class="cab"><h3>${x.n}</h3><p class="meta">Região ${x.r}. ${x.rank}º entre os 27 estados em exposição.</p></header><div class="corpo">
     <dl class="campos">${campo(fmt(x.p14) + '%', 'em profissões expostas')}${campo(fmt(x.p34) + '%', 'em alta exposição')}${campo(int(x.vinc), 'vínculos formais')}</dl>
     <h4>Por que fica ${fmt(Math.abs(x.dif))} ponto${Math.abs(x.dif) >= 1.95 ? 's' : ''} ${x.dif >= 0 ? 'acima' : 'abaixo'} do Brasil</h4>
     <div class="decomp"><div><span>Pelos setores que o estado tem</span>${barra(x.dif_setor)}</div><div><span>Pelas profissões dentro dos setores</span>${barra(x.dif_prof)}</div></div>
     <h4>Setores que mais somam à exposição</h4>
     <div class="setores">${x.sec.slice(0, 6).map(s => `<div><span>${s.s}</span><i style="width:${s.contrib / maxSetor * 100}%"></i><b>${fmt(s.contrib, 2)}</b></div>`).join('')}</div>
-    <p class="nota">Em pontos percentuais do total do estado. Somando todos os setores, chega-se a ${fmt(x.p14)}%.</p>`;
+    <p class="nota">Em pontos percentuais do total do estado. Somando todos os setores, chega-se a ${fmt(x.p14)}%.</p></div>`;
 
   const ordem = Object.keys(D.ufs).sort((a, b) => D.ufs[b][m] - D.ufs[a][m]), topo = Math.max(...valores) * 1.08;
-  $('colunas').innerHTML = ordem.map(uf => `<button type="button" data-uf="${uf}" aria-pressed="${uf === tela.uf}" aria-label="${D.ufs[uf].n}: ${fmt(D.ufs[uf][m])}%"><b>${fmt(D.ufs[uf][m])}%</b><i style="height:${D.ufs[uf][m] / topo * 100}%"></i><span>${uf}</span></button>`).join('') +
+  $('colunas').innerHTML = ordem.map(uf => `<button type="button" data-uf="${uf}" aria-pressed="${uf === tela.uf}" aria-label="${D.ufs[uf].n}: ${fmt(D.ufs[uf][m])}%"><b>${fmt(D.ufs[uf][m])}</b><i style="height:${D.ufs[uf][m] / topo * 100}%;background:${cor((D.ufs[uf][m] - min) / (max - min))}"></i><span>${uf}</span></button>`).join('') +
     `<div class="br" style="bottom:${D.br[m] / topo * 100}%"><em>Brasil ${fmt(D.br[m])}%</em></div>`;
-  $('sub-rank').textContent = `Parcela dos vínculos formais ${rotuloMedida()}, do maior para o menor.`;
+  $('sub-rank').textContent = `Parcela dos vínculos formais ${rotuloMedida()}, em %.`;
   $('regioes').innerHTML = Object.entries(D.regs).sort((a, b) => b[1][m] - a[1][m]).map(([r, v]) => `<span>${r}<b>${fmt(v[m])}%</b></span>`).join('');
+}
+
+/* ---------- todas as profissões em círculos ---------- */
+const GRUPOS = ['Alta', 'Baixa ou média', 'Não exposta'];
+let folhas = [], LARG = 1000;
+function montaBolhas() {
+  const raiz = d3.hierarchy({children: GRUPOS.map(g => ({g, children: D.cbo.filter(c => nivel(c) === g)}))}).sum(d => d.v || 0).sort((a, b) => b.value - a.value);
+  d3.pack().size([1000, 1000]).padding(d => d.depth ? 1.4 : 22)(raiz);
+  folhas = raiz.leaves();
+  const g0 = raiz.children, x0 = Math.min(...g0.map(g => g.x - g.r)) - 12, x1 = Math.max(...g0.map(g => g.x + g.r)) + 12, y0 = Math.min(...g0.map(g => g.y - g.r)) - 12, y1 = Math.max(...g0.map(g => g.y + g.r)) + 12;
+  LARG = x1 - x0; $('bolhas').setAttribute('viewBox', `${x0.toFixed(0)} ${y0.toFixed(0)} ${LARG.toFixed(0)} ${(y1 - y0).toFixed(0)}`);
+  $('bolhas').innerHTML = raiz.children.map(g => `<circle class="grupo" cx="${g.x.toFixed(1)}" cy="${g.y.toFixed(1)}" r="${(g.r + 8).toFixed(1)}"/>`).join('') +
+    folhas.map((f, i) => `<circle class="b ${NIVEIS[f.parent.data.g][0]}" data-i="${i}" cx="${f.x.toFixed(1)}" cy="${f.y.toFixed(1)}" r="${Math.max(f.r, .9).toFixed(1)}"/>`).join('') + '<g id="rot-bolhas"></g>';
+  $('leg-bolhas').innerHTML = raiz.children.slice().sort((a, b) => GRUPOS.indexOf(a.data.g) - GRUPOS.indexOf(b.data.g)).map(g =>
+    `<li><i class="${NIVEIS[g.data.g][0]}"></i><b>${g.data.g === 'Alta' ? 'Alta exposição' : g.data.g === 'Não exposta' ? 'Não exposta' : 'Exposição baixa ou média'}</b><span>${int(g.children.length)} profissões, ${fmt(g.value / 1e6)} mi de vínculos</span></li>`).join('');
+  rotulaBolhas();
+  const svg = $('bolhas'), dica = $('dica-bolha'), area = svg.parentElement;
+  svg.addEventListener('pointermove', e => {
+    const i = e.target.dataset?.i; if (i == null) { dica.hidden = true; return; }
+    const c = folhas[i].data, cx = area.getBoundingClientRect();
+    dica.innerHTML = `<b>${c.t}</b><span>${int(c.v)} vínculos</span><span>${nivel(c) === 'Alta' ? 'Alta exposição' : nivel(c)}</span>`; dica.hidden = false;
+    const x = Math.min(Math.max(e.clientX - cx.left + 14, 4), cx.width - dica.offsetWidth - 4), y = e.clientY - cx.top;
+    dica.style.left = x + 'px'; dica.style.top = (y > dica.offsetHeight + 20 ? y - dica.offsetHeight - 12 : y + 18) + 'px';
+  });
+  svg.addEventListener('pointerleave', () => { dica.hidden = true; });
+  svg.addEventListener('click', e => { const i = e.target.dataset?.i; if (i == null) return; dica.hidden = true; escolheProfissao(folhas[i].data); $('carteira').scrollIntoView({behavior: 'smooth', block: 'center'}); });
+  let espera; addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(rotulaBolhas, 150); });
+}
+function rotulaBolhas() {
+  const esc = $('bolhas').getBoundingClientRect().width / LARG || .5;   // px de tela por unidade do desenho
+  $('rot-bolhas').innerHTML = folhas.filter(f => f.r * esc >= 30).map(f => {
+    const fs = Math.max(10.5 / esc, Math.min(f.r / 4.6, 19 / esc)), cabe = Math.floor(1.72 * f.r / (fs * .54)), linhas = [''];
+    for (const p of f.data.t.replace(/\s*\(.*\)/, '').split(' ')) { const l = linhas.length - 1; if ((linhas[l] + ' ' + p).trim().length <= cabe) linhas[l] = (linhas[l] + ' ' + p).trim(); else linhas.push(p); }
+    const usa = linhas.slice(0, 3); if (linhas.length > 3) usa[2] = usa[2].slice(0, cabe - 1) + '…';
+    if (usa.some(l => l.length > cabe)) return '';
+    const y0 = f.y - (usa.length - 1) * fs * .56 - fs * .35;
+    return `<text font-size="${fs.toFixed(1)}">${usa.map((l, k) => `<tspan x="${f.x.toFixed(1)}" y="${(y0 + k * fs * 1.12).toFixed(1)}">${l}</tspan>`).join('')}<tspan class="v" x="${f.x.toFixed(1)}" y="${(y0 + usa.length * fs * 1.12 + fs * .1).toFixed(1)}" font-size="${(fs * .82).toFixed(1)}">${fmt(f.data.v / 1e6, f.data.v >= 1e6 ? 1 : 2)} mi</tspan></text>`;
+  }).join('');
 }
 
 /* ---------- comparar ---------- */
@@ -106,10 +152,10 @@ function carteira() {
   const c = tela.prof;
   if (!c) { $('carteira').innerHTML = ''; return; }
   const uf = $('quf').value, n = nivel(c);
-  $('carteira').innerHTML = `<div class="ficha"><span class="carimbo ${NIVEIS[n][0]}">${n === 'Não exposta' ? 'Não exposta' : n === 'Alta' ? 'Alta exposição' : 'Exposição baixa ou média'}</span>
-    <h3>${c.t}</h3><p class="meta">Código ${c.c} na Classificação Brasileira de Ocupações</p>
+  $('carteira').innerHTML = `<div class="ficha"><header class="cab"><h3>${c.t}</h3><p class="meta">Código ${c.c} na Classificação Brasileira de Ocupações</p></header><div class="corpo">
     <dl class="campos">${campo(int(c.v), 'vínculos no Brasil')}${campo(int(c.u[uf] || 0), 'em ' + D.ufs[uf].n)}${campo(c.s ? 'R$ ' + int(c.s) : 'sem dado', 'remuneração média')}</dl>
-    <p class="explica">${NIVEIS[n][2]} Exposição mede potencial técnico, não demissão.</p></div>`;
+    <span class="carimbo ${NIVEIS[n][0]}">${n === 'Não exposta' ? 'Não exposta' : n === 'Alta' ? 'Alta exposição' : 'Exposição baixa ou média'}</span>
+    <p class="explica">${NIVEIS[n][2]} Exposição mede potencial técnico, não demissão.</p></div></div>`;
 }
 function escolheProfissao(c) { tela.prof = c; $('q').value = c.t; carteira(); }
 function maisEmpregam() {
@@ -126,9 +172,9 @@ function maisEmpregam() {
 function municipio(m) {
   const uf = D.ufs[m[1]], dif = m[3] - D.br.p14;
   $('m').value = m[0];
-  $('ficha-mun').innerHTML = `<h3>${m[0]}</h3><p class="meta">${uf.n}. ${m.pos}º entre ${m.de} municípios do estado em exposição.</p>
+  $('ficha-mun').innerHTML = `<header class="cab"><h3>${m[0]}</h3><p class="meta">${uf.n}. ${m.pos}º entre ${m.de} municípios do estado em exposição.</p></header><div class="corpo">
     <dl class="campos">${campo(fmt(m[3]) + '%', 'em profissões expostas')}${campo(fmt(m[4]) + '%', 'em alta exposição')}${campo(int(m[2]), 'vínculos formais')}${campo(sinal(dif) + ' p.p.', 'em relação ao Brasil')}</dl>
-    <p class="nota">No estado, a parcela exposta é de ${fmt(uf.p14)}%.</p>`;
+    <p class="nota">No estado, a parcela exposta é de ${fmt(uf.p14)}%.</p></div>`;
 }
 
 Promise.all([fetch('painel/dados.json'), fetch('painel/mapa_uf.json')].map(p => p.then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }))).then(([dados, mapa]) => {
@@ -136,7 +182,7 @@ Promise.all([fetch('painel/dados.json'), fetch('painel/mapa_uf.json')].map(p => 
   UFS = Object.keys(D.ufs).sort((a, b) => D.ufs[a].n.localeCompare(D.ufs[b].n, 'pt-BR'));
   const maior = Math.max(...Object.values(D.ufs).map(x => x.p14)), menor = Math.min(...Object.values(D.ufs).map(x => x.p14));
   $('campos-br').innerHTML = campo(fmt(D.br.p14) + '%', 'dos vínculos formais em profissões expostas') + campo(fmt(D.br.p34) + '%', 'em alta exposição: a IA faria metade ou mais das tarefas') +
-    campo(fmt(D.br.map / 1e6) + ' mi', 'de vínculos analisados na RAIS 2025') + campo(fmt(maior - menor) + ' p.p.', 'entre o estado mais exposto e o menos');
+    campo(fmt(D.br.map / 1e6) + ' mi', 'de vínculos analisados na RAIS 2025, em ' + int(D.cbo.length) + ' profissões') + campo(fmt(maior - menor) + ' p.p.', 'entre o estado mais exposto e o menos');
   $('m-total').textContent = fmt(D.br.vinc / 1e6) + ' milhões'; $('m-cob').textContent = Math.round(D.br.map / D.br.vinc * 100) + '%';
 
   montaMapa(mapa); estado();
@@ -160,6 +206,7 @@ Promise.all([fetch('painel/dados.json'), fetch('painel/mapa_uf.json')].map(p => 
   $('nivel').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; tela.nivel = b.dataset.n; $('nivel').querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); maisEmpregam(); });
   $('top').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const uf = $('tuf').value; if (uf !== 'BR') $('quf').value = uf; escolheProfissao(D.cbo.find(x => x.c === b.dataset.c)); $('carteira').scrollIntoView({behavior: 'smooth', block: 'center'}); });
   maisEmpregam();
+  montaBolhas();
 
   for (const uf in D.ufs) { const l = D.mun.filter(m => m[1] === uf).sort((a, b) => b[3] - a[3]); l.forEach((m, i) => { m.pos = i + 1; m.de = l.length; }); }
   D.mun.forEach(m => m.k = norm(m[0]));

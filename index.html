@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Emprego formal e IA generativa nos estados brasileiros</title>
 <meta name="description" content="Quanto do emprego com carteira assinada está em profissões expostas à IA generativa, por estado, profissão e município. Trabalho de Ciências Econômicas da UFMT com a RAIS 2025 e o índice da OIT.">
-<meta name="theme-color" content="#1f2a63">
+<meta name="theme-color" content="#101c6b">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Emprego formal e IA generativa nos estados brasileiros">
@@ -22,7 +22,8 @@
 <link rel="stylesheet" href="painel/estilo.css">
 </head>
 <body>
-<a class="pular" href="#estado">Pular para os dados</a>
+<a class="pular" href="#conteudo">Pular para os dados</a>
+<div class="capa escura">
 <header class="topo">
   <div class="wrap">
     <a class="marca" href="./"><img src="painel/img/logo_ufmt.png" alt="UFMT" width="34" height="42"><span>Ciências Econômicas, UFMT<small>Metodologia e Técnicas de Pesquisa em Economia II, 2026</small></span></a>
@@ -31,37 +32,48 @@
   </div>
 </header>
 
-<main>
+<main id="conteudo">
 <section class="ab" aria-labelledby="t-ab">
   <div class="wrap ab-grade">
     <div>
       <h1 id="t-ab">Mais de um em cada três empregos com carteira está exposto à IA generativa.</h1>
-      <p class="ab-p">Exposto não quer dizer ameaçado. É a parcela do emprego formal em profissões com tarefas que a inteligência artificial generativa poderia executar, ao menos em parte. Veja onde ela está, por estado, profissão e município.</p>
-      <div class="ab-cta"><a class="btn btn-a" href="#profissao">Consultar uma profissão</a><a class="btn btn-l" href="#metodo">Como foi medido</a></div>
-      <dl class="campos" id="campos-br"></dl>
+      <p class="ab-p">Exposto não quer dizer ameaçado. É a parcela do emprego formal em profissões com tarefas que a inteligência artificial generativa poderia executar, ao menos em parte.</p>
+      <div class="ab-cta"><a class="btn btn-a" href="#profissao">Consultar uma profissão</a><a class="btn btn-l" href="#estado">Ver por estado</a></div>
     </div>
-    <div class="mapa-area">
-      <div class="mapa-topo">
-        <div class="seg" id="medida" role="group" aria-label="Medida do mapa"><button type="button" data-m="p14" aria-pressed="true">Expostos</button><button type="button" data-m="p34" aria-pressed="false">Alta exposição</button></div>
-        <div class="legenda" aria-hidden="true"><span id="leg-min"></span><i id="leg-barra"></i><span id="leg-max"></span></div>
-      </div>
-      <svg id="mapa" role="group" aria-label="Mapa do Brasil por estado. Escolha um estado para ver a ficha."></svg>
-      <p class="nota" id="nota-mapa">Toque em um estado para abrir a ficha. Quanto mais escuro, maior a parcela.</p>
-    </div>
+    <figure class="bolhas">
+      <svg id="bolhas" viewBox="0 0 1000 1000" role="img" aria-label="Todas as profissões do emprego formal, em círculos proporcionais ao número de vínculos e agrupadas por nível de exposição. A lista das maiores está na seção Profissões."></svg>
+      <div class="dica" id="dica-bolha" hidden></div>
+      <figcaption>
+        <ul class="leg-bolhas" id="leg-bolhas"></ul>
+        <p class="nota">Cada círculo é uma profissão, e o tamanho é o número de empregos com carteira. Toque em um círculo para abrir a ficha.</p>
+      </figcaption>
+    </figure>
   </div>
+  <div class="wrap"><dl class="campos faixa" id="campos-br"></dl></div>
 </section>
+</div>
 
 <section class="sec" id="estado" aria-labelledby="t-estado">
   <div class="wrap">
-    <div class="par par-ficha">
-      <article class="ficha" id="ficha" aria-live="polite"></article>
-      <div>
-        <h2 id="t-estado">Os 27 estados</h2>
-        <p class="sub" id="sub-rank"></p>
-        <div class="colunas" id="colunas"></div>
-        <p class="nota">Toque em uma barra para trocar de estado. A linha tracejada é o Brasil.</p>
-        <div class="regioes" id="regioes"></div>
+    <h2 id="t-estado">Onde a exposição é maior</h2>
+    <p class="sub">A diferença entre o estado mais exposto e o menos exposto passa de doze pontos. Entre as regiões, não chega a três.</p>
+    <div class="par par-mapa">
+      <div class="mapa-area">
+        <div class="mapa-topo">
+          <div class="seg" id="medida" role="group" aria-label="Medida do mapa"><button type="button" data-m="p14" aria-pressed="true">Expostos</button><button type="button" data-m="p34" aria-pressed="false">Alta exposição</button></div>
+          <div class="legenda" aria-hidden="true"><span id="leg-min"></span><i id="leg-barra"></i><span id="leg-max"></span></div>
+        </div>
+        <svg id="mapa" role="group" aria-label="Mapa do Brasil por estado. Escolha um estado para ver a ficha."></svg>
+        <p class="nota" id="nota-mapa">Toque em um estado para abrir a ficha. Quanto mais escuro, maior a parcela.</p>
       </div>
+      <article class="ficha" id="ficha" aria-live="polite"></article>
+    </div>
+    <div class="rank">
+      <h3>Os 27 estados, do maior para o menor</h3>
+      <p class="sub" id="sub-rank"></p>
+      <div class="colunas" id="colunas"></div>
+      <p class="nota">Toque em uma barra para trocar de estado. A linha tracejada é o Brasil.</p>
+      <div class="regioes" id="regioes"></div>
     </div>
   </div>
 </section>
@@ -77,7 +89,7 @@
   </div>
 </section>
 
-<section class="sec" id="profissao" aria-labelledby="t-profissao">
+<section class="sec escura" id="profissao" aria-labelledby="t-profissao">
   <div class="wrap par">
     <div>
       <h2 id="t-profissao">Qual é a exposição da sua profissão?</h2>
@@ -99,7 +111,7 @@
   </div>
 </section>
 
-<section class="sec sec-b" id="municipio" aria-labelledby="t-municipio">
+<section class="sec" id="municipio" aria-labelledby="t-municipio">
   <div class="wrap par">
     <div>
       <h2 id="t-municipio">E no seu município?</h2>
@@ -110,7 +122,7 @@
   </div>
 </section>
 
-<section class="sec" id="metodo" aria-labelledby="t-metodo">
+<section class="sec sec-b" id="metodo" aria-labelledby="t-metodo">
   <div class="wrap">
     <h2 id="t-metodo">Como foi medido</h2>
     <div class="metodo">
@@ -142,6 +154,7 @@
     </div>
   </div>
 </footer>
+<script src="painel/vendor/d3-hierarchy.min.js"></script>
 <script src="painel/painel.js"></script>
 </body>
 </html>

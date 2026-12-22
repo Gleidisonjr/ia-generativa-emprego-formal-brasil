@@ -25,6 +25,7 @@ tem o maior valor (41,9%) e Mato Grosso do Sul, o menor (29,6%). Entre as regiõ
 
 ## O que o painel mostra
 
+- **Todas as profissões em círculos**, do tamanho do emprego que têm e separadas por nível de exposição.
 - **Mapa e ficha de cada estado**, com a parcela exposta, a posição entre os 27 e os setores que mais somam à exposição.
 - **Por que um estado fica acima ou abaixo do Brasil**: quanto vem dos setores que ele tem e quanto das profissões dentro deles.
 - **Comparação entre dois estados**, setor por setor.
@@ -126,4 +127,4 @@ Uma aba por tabela, com filtros e primeira linha fixa. A aba *LEIA-ME* explica c
 - Pacote `ocupacoesBR` (tabelas CBO-2002 e ISCO).
 - DUQUE, D. *Inteligência artificial generativa e mercado de trabalho no Brasil*. Blog do IBRE/FGV, 27 abr. 2026.
 
-Fontes do painel: Newsreader, IBM Plex Sans e IBM Plex Mono, sob a [SIL OFL](painel/fontes/LICENCA.txt).
+Fontes do painel: Newsreader, IBM Plex Sans e IBM Plex Mono, sob a [SIL OFL](painel/fontes/LICENCA.txt). O desenho dos círculos usa [d3-hierarchy](painel/vendor/LICENSE-d3-hierarchy.txt) (ISC).
