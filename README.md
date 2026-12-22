@@ -1,42 +1,92 @@
 # Exposição do emprego formal à IA generativa nos estados brasileiros
 
-Trabalho da disciplina *Metodologia e Técnicas de Pesquisa em Economia II* (Ciências Econômicas, UFMT, 2026). Integrantes: Eduardo Melo, Gleidison Jr, Guilherme Rocha e Nicolas Ferreira. Professora: Carla Cristina Rosa de Almeida.
+[![Testes](https://github.com/Gleidisonjr/ia-generativa-emprego-formal-brasil/actions/workflows/ci.yml/badge.svg)](https://github.com/Gleidisonjr/ia-generativa-emprego-formal-brasil/actions/workflows/ci.yml)
+
+**[Abrir o painel](https://gleidisonjr.github.io/ia-generativa-emprego-formal-brasil/)** · [Trabalho em PDF](docs/trabalho.pdf) · [Caderno no Colab](https://colab.research.google.com/github/Gleidisonjr/ia-generativa-emprego-formal-brasil/blob/main/exposicao_ia_emprego.ipynb) · [Base em Excel](https://github.com/Gleidisonjr/ia-generativa-emprego-formal-brasil/raw/main/base_dados.xlsx)
+
+Trabalho da disciplina *Metodologia e Técnicas de Pesquisa em Economia II* (Ciências Econômicas, UFMT, 2026).
+**Autores:** Eduardo Melo, Gleidison Jr, Guilherme Rocha e Nicolas Ferreira. **Professora:** Carla Cristina Rosa de Almeida.
 
 **Pergunta:** quais estados e regiões do Brasil concentram mais empregos formais expostos à IA generativa?
 
-**Resposta curta:** 35,2% dos vínculos formais estão em profissões expostas (17,5% em alta exposição). O Distrito Federal tem o maior valor (41,9%) e Mato Grosso do Sul, o menor (29,6%).
+**Resposta curta:** 35,2% dos vínculos formais estão em profissões expostas, e 17,5% em alta exposição. O Distrito Federal
+tem o maior valor (41,9%) e Mato Grosso do Sul, o menor (29,6%). Entre as regiões, a diferença é de só 2,9 pontos.
 
-## Painel interativo
+[![Abertura do painel: mapa do Brasil por estado, com a parcela do emprego formal exposta à IA generativa](painel/painel.png)](https://gleidisonjr.github.io/ia-generativa-emprego-formal-brasil/)
 
-**[Abrir o painel](https://gleidisonjr.github.io/ia-generativa-emprego-formal-brasil/)**: mapa clicável por estado, comparação entre estados, busca pela sua profissão e ranking dos municípios. Funciona no celular, sem instalar nada.
-
-## Comece por aqui
+## Por onde começar
 
 | Quero... | Abra |
 |---|---|
-| Explorar os dados de forma interativa, sem instalar nada | [Caderno no Google Colab](https://colab.research.google.com/github/Gleidisonjr/ia-generativa-emprego-formal-brasil/blob/main/exposicao_ia_emprego.ipynb) |
-| Ver tudo no Excel, em um único arquivo | [`base_dados.xlsx`](https://github.com/Gleidisonjr/ia-generativa-emprego-formal-brasil/raw/main/base_dados.xlsx) (clique em *Download raw file*) |
-| Ler o trabalho | `docs__trabalho.pdf` |
+| Ver os resultados no mapa e consultar minha profissão ou meu município | [Painel](https://gleidisonjr.github.io/ia-generativa-emprego-formal-brasil/) |
+| Explorar os dados sem instalar nada | [Caderno no Google Colab](https://colab.research.google.com/github/Gleidisonjr/ia-generativa-emprego-formal-brasil/blob/main/exposicao_ia_emprego.ipynb) |
+| Ver tudo no Excel, em um único arquivo | [`base_dados.xlsx`](https://github.com/Gleidisonjr/ia-generativa-emprego-formal-brasil/raw/main/base_dados.xlsx) |
+| Ler o trabalho | [`docs/trabalho.pdf`](docs/trabalho.pdf) |
 
-## Como fica
+## O que o painel mostra
 
-**Google Colab:** abre sem instalar nada, carrega a base sozinho e tem menus para explorar.
+- **Mapa e ficha de cada estado**, com a parcela exposta, a posição entre os 27 e os setores que mais somam à exposição.
+- **Por que um estado fica acima ou abaixo do Brasil**: quanto vem dos setores que ele tem e quanto das profissões dentro deles.
+- **Comparação entre dois estados**, setor por setor.
+- **Busca por profissão**, com 2.179 ocupações da CBO, e as que mais empregam em cada estado.
+- **Busca por município**, com os 5.571 do país.
 
-![Abertura do caderno no Colab](prints__colab_1_abertura.png)
+## Como foi feito
 
-![Visão geral do Brasil](prints__colab_2_visao_brasil.png)
+1. **Nota por profissão.** A OIT (Gmyrek et al., 2025, *ILO Working Paper 140*) dá a cada ocupação da ISCO-08 uma nota de 1 a 4. "Exposta" = nota 1 a 4; "alta exposição" = nota 3 ou 4.
+2. **Empregos.** RAIS 2025, vínculos ativos em 31/12/2025, por estado, profissão (CBO-2002) e setor (CNAE), consultados com SQL no BigQuery (Base dos Dados).
+3. **Ligação entre as listas.** CBO-2002 para ISCO-88 e depois ISCO-08, pela tabela de correspondência do Ministério do Trabalho (pacote `ocupacoesBR`). Cobriu cerca de 93% dos vínculos.
+4. **Cálculo.** Percentual de vínculos expostos por estado, região e setor; decomposição das diferenças entre estados; análise espacial por município; comparação com remuneração.
 
-![Ranking dos estados](prints__colab_3_ranking_estados.png)
+```mermaid
+flowchart LR
+  A[RAIS 2025<br>BigQuery] --> C[Tabelas em dados/]
+  B[Notas da OIT<br>ISCO-08] --> C
+  C --> D[Figuras e trabalho]
+  C --> E[Excel e Colab]
+  C -->|monta_dados.py + testes| F[Painel]
+```
 
-![Olhando um estado de perto (Mato Grosso)](prints__colab_4_estado_mt.png)
+## O que tem no repositório
 
-**Excel:** todas as tabelas em um arquivo, com filtros (aba Estados abaixo).
+| Pasta ou arquivo | Conteúdo |
+|---|---|
+| [`index.html`](index.html) e [`painel/`](painel/) | Painel em HTML, CSS e JavaScript, sem framework. [`monta_dados.py`](painel/monta_dados.py) gera o arquivo de dados a partir das tabelas |
+| [`dados/`](dados/) | Tabelas tratadas em CSV: estados, setores, profissões, municípios, remuneração e notas da OIT |
+| [`sql/`](sql/) | Consultas rodadas no BigQuery |
+| [`scripts/`](scripts/) | Código Python dos cálculos e das figuras do trabalho |
+| [`figuras/`](figuras/) | Figuras do trabalho |
+| [`tests/`](tests/) | Testes que conferem as tabelas entre si e com o painel |
+| [`docs/`](docs/) | Trabalho em PDF e capturas de tela |
+| `base_dados.xlsx` | Todas as tabelas em um arquivo, com uma aba *LEIA-ME* |
+| `exposicao_ia_emprego.ipynb` | Caderno do Colab, que lê o Excel direto deste repositório |
 
-![Aba Estados da planilha](prints__excel_aba_estados.png)
+### Conferências automáticas
 
-**BigQuery:** os empregos vêm da tabela de vínculos da RAIS na Base dos Dados, consultada com SQL (arquivos `sql__`).
+A cada mudança, o GitHub roda sete testes. Entre eles:
 
-![Tabela de vínculos da RAIS no BigQuery](prints__bigquery_esquema_rais.png)
+- o percentual de cada estado sai da soma das profissões, sem diferença;
+- a diferença de cada estado para o Brasil é igual ao efeito dos setores mais o efeito das profissões;
+- os setores somam o total do estado;
+- o arquivo do painel está em dia com as tabelas.
+
+```bash
+pip install -r requirements.txt
+python -m pytest -q tests
+python painel/monta_dados.py        # refaz painel/dados.json
+python -m http.server               # abre o painel em http://localhost:8000
+```
+
+Para refazer os cálculos desde o início, baixe os dados brutos (fontes abaixo) e ajuste, nos scripts, os nomes das pastas
+`dados_brutos/` e `saida/`. Para só usar os resultados, o painel, o Excel e o Colab bastam.
+
+## Colab, Excel e BigQuery
+
+| Colab | Excel | BigQuery |
+|---|---|---|
+| ![Ranking dos estados no caderno do Colab](docs/prints/colab_3_ranking_estados.png) | ![Aba Estados da planilha](docs/prints/excel_aba_estados.png) | ![Tabela de vínculos da RAIS no BigQuery](docs/prints/bigquery_esquema_rais.png) |
+
+Mais capturas em [`docs/prints/`](docs/prints/).
 
 ### O que tem no Excel (`base_dados.xlsx`)
 
@@ -63,27 +113,6 @@ Uma aba por tabela, com filtros e primeira linha fixa. A aba *LEIA-ME* explica c
 - Listar os municípios mais e menos expostos.
 - Escrever as próprias consultas na última célula.
 
-## Como foi feito
-
-1. **Nota por profissão.** A OIT (Gmyrek et al., 2025, *ILO Working Paper 140*) dá a cada ocupação da ISCO-08 uma nota de 1 a 4. "Exposta" = nota 1 a 4; "alta exposição" = nota 3 ou 4.
-2. **Empregos.** RAIS 2025, vínculos ativos em 31/12/2025, por estado, profissão (CBO-2002) e setor (CNAE), consultados no BigQuery (Base dos Dados).
-3. **Ligação entre as listas.** CBO-2002 para ISCO-88 e depois ISCO-08, pela tabela de correspondência do Ministério do Trabalho (pacote `ocupacoesBR`). Cobriu cerca de 93% dos vínculos.
-4. **Cálculo.** Percentual de vínculos expostos por estado, região e setor; decomposição das diferenças entre estados; análise espacial por município; comparação com remuneração.
-
-## Outros arquivos
-
-O envio pelo navegador não aceita pastas, então o prefixo indica o grupo:
-
-| Prefixo | Conteúdo |
-|---|---|
-| `dados__` | Tabelas intermediárias em CSV, usadas pelos scripts (colunas com os nomes originais) |
-| `sql__` | Consultas rodadas no BigQuery |
-| `scripts__` | Código Python dos cálculos e das figuras |
-| `figuras__` | Figuras do trabalho |
-| `docs__` | Versão em PDF do trabalho |
-
-Para refazer os cálculos, baixe os dados brutos (links abaixo) e ajuste, nos scripts, os nomes das pastas `dados_brutos/` e `saida/`. Para apenas usar os resultados, o Excel e o Colab bastam.
-
 ## Limitações
 
 - A nota mede potencial técnico de a IA executar tarefas, não perda de emprego.
@@ -96,3 +125,5 @@ Para refazer os cálculos, baixe os dados brutos (links abaixo) e ajuste, nos sc
 - BASE DOS DADOS. RAIS: microdados de vínculos (`basedosdados.br_me_rais.microdados_vinculos`). https://basedosdados.org
 - Pacote `ocupacoesBR` (tabelas CBO-2002 e ISCO).
 - DUQUE, D. *Inteligência artificial generativa e mercado de trabalho no Brasil*. Blog do IBRE/FGV, 27 abr. 2026.
+
+Fontes do painel: Newsreader, IBM Plex Sans e IBM Plex Mono, sob a [SIL OFL](painel/fontes/LICENCA.txt).
