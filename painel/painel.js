@@ -183,6 +183,12 @@ Promise.all([fetch('painel/dados.json'), fetch('painel/mapa_uf.json')].map(p => 
   const maior = Math.max(...Object.values(D.ufs).map(x => x.p14)), menor = Math.min(...Object.values(D.ufs).map(x => x.p14));
   $('campos-br').innerHTML = campo(fmt(D.br.p14) + '%', 'dos vínculos formais em profissões expostas') + campo(fmt(D.br.p34) + '%', 'em alta exposição: a IA faria metade ou mais das tarefas') +
     campo(fmt(D.br.map / 1e6) + ' mi', 'de vínculos analisados na RAIS 2025, em ' + int(D.cbo.length) + ' profissões') + campo(fmt(maior - menor) + ' p.p.', 'entre o estado mais exposto e o menos');
+  $('selo-n').textContent = fmt(D.br.p14) + '%';
+  const nAlta = Math.round(D.br.p34), nMedia = Math.round(D.br.p14) - nAlta, nNao = 100 - nAlta - nMedia;
+  $('cem').innerHTML = Array.from({length: 100}, (_, i) => `<i class="${i < nAlta ? 'alta' : i < nAlta + nMedia ? 'media' : 'nao'}"></i>`).join('');
+  $('cem').setAttribute('aria-label', `De cada 100 vínculos formais, ${nAlta} estão em alta exposição, ${nMedia} em exposição baixa ou média e ${nNao} em profissões não expostas.`);
+  $('leg-cem').innerHTML = [[nAlta, 'alta', 'em alta exposição', 'a IA poderia fazer metade ou mais das tarefas'], [nMedia, 'media', 'em exposição baixa ou média', 'a IA poderia fazer parte das tarefas'], [nNao, 'nao', 'em profissões não expostas', 'as tarefas principais ficam fora do alcance da IA generativa']]
+    .map(([n, c, t, d]) => `<li><b class="${c}">${n}</b><span>${t}<small>${d}</small></span></li>`).join('');
   $('m-total').textContent = fmt(D.br.vinc / 1e6) + ' milhões'; $('m-cob').textContent = Math.round(D.br.map / D.br.vinc * 100) + '%';
 
   montaMapa(mapa); estado();

@@ -23,7 +23,6 @@
 </head>
 <body>
 <a class="pular" href="#conteudo">Pular para os dados</a>
-<div class="capa escura">
 <header class="topo">
   <div class="wrap">
     <a class="marca" href="./"><img src="painel/img/logo_ufmt.png" alt="UFMT" width="34" height="42"><span>Ciências Econômicas, UFMT<small>Metodologia e Técnicas de Pesquisa em Economia II, 2026</small></span></a>
@@ -40,18 +39,31 @@
       <p class="ab-p">Exposto não quer dizer ameaçado. É a parcela do emprego formal em profissões com tarefas que a inteligência artificial generativa poderia executar, ao menos em parte.</p>
       <div class="ab-cta"><a class="btn btn-a" href="#profissao">Consultar uma profissão</a><a class="btn btn-l" href="#estado">Ver por estado</a></div>
     </div>
-    <figure class="bolhas">
-      <svg id="bolhas" viewBox="0 0 1000 1000" role="img" aria-label="Todas as profissões do emprego formal, em círculos proporcionais ao número de vínculos e agrupadas por nível de exposição. A lista das maiores está na seção Profissões."></svg>
-      <div class="dica" id="dica-bolha" hidden></div>
-      <figcaption>
-        <ul class="leg-bolhas" id="leg-bolhas"></ul>
-        <p class="nota">Cada círculo é uma profissão, e o tamanho é o número de empregos com carteira. Toque em um círculo para abrir a ficha.</p>
-      </figcaption>
-    </figure>
+    <div class="livreto" aria-hidden="true">
+      <div class="folha"><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="capa-l">
+        <svg viewBox="0 0 120 120" width="120" height="120"><circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="60" cy="60" r="45" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2 5"/><path d="M60 24l8.5 24.5H94L73.500 63.500 81 88 60 73 39 88l7.500-24.500L26 48.500h25.500z" fill="currentColor"/></svg>
+        <b>Carteira de Trabalho</b>
+        <span>Emprego formal no Brasil</span>
+        <small>RAIS 2025</small>
+      </div>
+      <div class="selo"><b id="selo-n">35,2%</b><span>exposto à IA generativa</span></div>
+    </div>
   </div>
-  <div class="wrap"><dl class="campos faixa" id="campos-br"></dl></div>
 </section>
-</div>
+
+<section class="cem escura" aria-labelledby="t-cem">
+  <div class="wrap">
+    <div class="cem-grade">
+      <div>
+        <h2 id="t-cem">De cada 100 carteiras assinadas</h2>
+        <ul class="leg-cem" id="leg-cem"></ul>
+      </div>
+      <div class="cem-quadro" id="cem" role="img"></div>
+    </div>
+    <dl class="campos faixa" id="campos-br"></dl>
+  </div>
+</section>
 
 <section class="sec" id="estado" aria-labelledby="t-estado">
   <div class="wrap">
@@ -90,7 +102,21 @@
 </section>
 
 <section class="sec escura" id="profissao" aria-labelledby="t-profissao">
-  <div class="wrap par">
+  <div class="wrap">
+    <div class="par par-bolhas">
+      <div>
+        <h2>Cada círculo é uma profissão</h2>
+        <p class="sub">O tamanho é o número de empregos com carteira. A maior parte do emprego está em profissões não expostas. Entre as de alta exposição, as maiores são as de escritório.</p>
+        <ul class="leg-bolhas" id="leg-bolhas"></ul>
+        <p class="nota">Toque em um círculo para abrir a ficha da profissão.</p>
+      </div>
+      <figure class="bolhas">
+        <svg id="bolhas" viewBox="0 0 1000 1000" role="img" aria-label="Todas as profissões do emprego formal, em círculos proporcionais ao número de vínculos e agrupadas por nível de exposição. A lista das maiores vem a seguir."></svg>
+        <div class="dica" id="dica-bolha" hidden></div>
+      </figure>
+    </div>
+  </div>
+  <div class="wrap par par-prof">
     <div>
       <h2 id="t-profissao">Qual é a exposição da sua profissão?</h2>
       <p class="sub">Digite e escolha na lista. São as profissões da Classificação Brasileira de Ocupações.</p>
